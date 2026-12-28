@@ -1,4 +1,5 @@
-using System.Buffers.Text;
+using System.Globalization;
+using System.Numerics;
 using System.Text;
 using System.Text.Json;
 using WhiteTowerGames.DataFixerSharper.Abstractions;
@@ -44,10 +45,10 @@ public sealed class JsonOps : IDynamicOps<JsonByteBuffer>
     #endregion
     public static JsonByteBuffer Empty() => EmptyValue;
 
-    public static JsonByteBuffer CreateNumeric(decimal number)
+    public static JsonByteBuffer CreateNumeric<TNumber>(TNumber number) where TNumber : INumberBase<TNumber>
     {
         var buf = CreateEmptyBuffer();
-        WriteDecimal(buf, number);
+        WriteNumber(buf, number);
         return FinalizeBuffer(buf);
     }
 
@@ -77,33 +78,15 @@ public sealed class JsonOps : IDynamicOps<JsonByteBuffer>
         return result;
     }
 
-    public static void WriteInteger(JsonByteBuffer target, long value)
+    public static void WriteNumber<TNumber>(JsonByteBuffer target, TNumber value) where TNumber : INumberBase<TNumber>
     {
-        Span<byte> temp = stackalloc byte[32];
-        Utf8Formatter.TryFormat(value, temp, out var written);
-        target.Writer!.Write(temp[..written]);
-    }
-
-    public static void WriteIntegerUnsigned(JsonByteBuffer target, ulong value)
-    {
-        Span<byte> temp = stackalloc byte[32];
-        Utf8Formatter.TryFormat(value, temp, out var written);
-        target.Writer!.Write(temp[..written]);
-    }
-
-    public static void WriteDouble(JsonByteBuffer target, double value)
-    {
-        Span<byte> temp = stackalloc byte[32];
-        Utf8Formatter.TryFormat(value, temp, out var written);
-        target.Writer!.Write(temp[..written]);
-    }
-
-    public static void WriteDecimal(JsonByteBuffer target, decimal value)
-    {
-        Span<byte> temp = stackalloc byte[32];
-        if (!Utf8Formatter.TryFormat(value, temp, out var written))
-            return;
-
+        Span<byte> temp = stackalloc byte[64];
+        
+        if (!value.TryFormat(temp, out var written, default, CultureInfo.InvariantCulture))
+        {
+            throw new InvalidOperationException($"Could not format numeric value of type {typeof(TNumber).Name}");
+        }
+        
         target.Writer!.Write(temp[..written]);
     }
 
@@ -220,18 +203,44 @@ public sealed class JsonOps : IDynamicOps<JsonByteBuffer>
         return result;
     }
 
-    public static DataResult<decimal> GetNumber(JsonByteBuffer input)
+    public static DataResult<TNumber> GetNumber<TNumber>(JsonByteBuffer input) where TNumber : INumberBase<TNumber>
     {
         var reader = new Utf8JsonReader(input, true, default);
         if (!reader.Read())
-            return DataResult<decimal>.Fail(EmptyInput);
+            return DataResult<TNumber>.Fail(EmptyInput);
 
         return reader.TokenType switch
         {
-            JsonTokenType.Number when reader.TryGetDecimal(out var num) =>
-                DataResult<decimal>.Success(num),
-            _ => DataResult<decimal>.Fail(NumNotFound),
+            JsonTokenType.Number when TryParseNumberToken(reader, out TNumber num) =>
+                DataResult<TNumber>.Success(num),
+            _ => DataResult<TNumber>.Fail(NumNotFound),
         };
+    }
+
+    internal static bool TryParseNumberToken<TNumber>(in Utf8JsonReader reader, out TNumber result) where TNumber : INumberBase<TNumber>
+    {
+        if (!reader.HasValueSequence)
+        {
+            // If the value is in a single span, we can parse it directly from the ValueSpan
+            var parsed = TNumber.TryParse(reader.ValueSpan, CultureInfo.InvariantCulture, out var parsedValue);
+            result = parsedValue!;
+            return parsed;
+        }
+        
+        // Special case: if the value is split across multiple segments, we need to copy it into a single span before parsing
+        // I dont know if that can happen with(in) number tokens, but it can happen with strings so we should handle it just in case
+        Span<byte> target = stackalloc byte[(int)reader.ValueSequence.Length];
+        var offset = 0;
+        
+        foreach (var segment in reader.ValueSequence)
+        {
+            segment.Span.CopyTo(target[offset..]);
+            offset += segment.Length;
+        }
+
+        var success = TNumber.TryParse(target, CultureInfo.InvariantCulture, out var value);
+        result = value!;
+        return success;
     }
 
     public static DataResult<string> GetString(JsonByteBuffer input)
