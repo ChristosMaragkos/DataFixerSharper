@@ -132,7 +132,7 @@ public static readonly Timeline<Player, JsonOps, JsonByteBuffer> PlayerTimeline 
             var healthDyn = dyn.Get("health");
             if (healthDyn.IsError) return dyn;
 
-            var healthVal = JsonOps.GetNumber(healthDyn.GetOrThrow().Value).GetOrThrow();
+            var healthVal = JsonOps.GetNumber<decimal>(healthDyn.GetOrThrow().Value).GetOrThrow();
             var newHealthFormat = JsonOps.CreateNumeric(healthVal * 2);
 
             return dyn.Set("health", newHealthFormat);
