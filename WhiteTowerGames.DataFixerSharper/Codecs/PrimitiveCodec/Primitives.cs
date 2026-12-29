@@ -3,7 +3,7 @@ using WhiteTowerGames.DataFixerSharper.Abstractions;
 
 namespace WhiteTowerGames.DataFixerSharper.Codecs.PrimitiveCodec;
 
-internal class NumberCodec<TNumber> : ICodec<TNumber> where TNumber : INumberBase<TNumber>
+internal class NumberCodec<TNumber> : ICodec<TNumber> where TNumber : struct, INumber<TNumber>
 {
     public DataResult<(TNumber, TFormat)> Decode<TOps, TFormat>(TFormat input)
         where TOps : IDynamicOps<TFormat>
@@ -20,7 +20,7 @@ internal class NumberCodec<TNumber> : ICodec<TNumber> where TNumber : INumberBas
         where TOps : IDynamicOps<TFormat>
         where TFormat : struct
     {
-        TOps.WriteContent(prefix, TOps.CreateNumeric(input));
+        TOps.WriteNumber(prefix, input);
         return DataResult<TFormat>.Success(prefix);
     }
 }

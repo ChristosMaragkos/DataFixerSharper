@@ -43,7 +43,7 @@ public class VersionStepBuilder<TOps, TFormat>
         string fieldName,
         ISchemaType fieldSchema,
         TNumber defaultValue
-    ) where TNumber : INumberBase<TNumber>
+    ) where TNumber : struct, INumber<TNumber>
     {
         _fields[fieldName] = fieldSchema;
         _rules.Add(dyn => dyn.Set(fieldName, TOps.CreateNumeric(defaultValue)));

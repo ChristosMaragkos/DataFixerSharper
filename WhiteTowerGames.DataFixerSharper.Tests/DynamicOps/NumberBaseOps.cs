@@ -99,8 +99,7 @@ public class NumberBaseOps
         Assert.Equal(-12345.6789d, DynamicOpsExtensions.GetDouble<JsonOps, JsonByteBuffer>(doubleValue).GetOrThrow());
     }
 
-    private static void AssertRoundTrip<TNumber>(TNumber value)
-        where TNumber : INumberBase<TNumber>, IUtf8SpanFormattable, IUtf8SpanParsable<TNumber>
+    private static void AssertRoundTrip<TNumber>(TNumber value) where TNumber : struct, INumber<TNumber>
     {
         var encoded = JsonOps.CreateNumeric(value);
         var decoded = JsonOps.GetNumber<TNumber>(encoded);

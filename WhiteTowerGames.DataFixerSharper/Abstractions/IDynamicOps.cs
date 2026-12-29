@@ -10,12 +10,12 @@ namespace WhiteTowerGames.DataFixerSharper.Abstractions;
 public interface IDynamicOps<TFormat> where TFormat : struct
 {
     static abstract TFormat Empty();
-    static abstract TFormat CreateNumeric<TNumber>(TNumber number) where TNumber : INumberBase<TNumber>;
+    static abstract TFormat CreateNumeric<TNumber>(TNumber number) where TNumber : struct, INumber<TNumber>;
     static abstract TFormat CreateString(string value);
     static abstract TFormat CreateBool(bool value);
     static abstract TFormat CreateEmptyBuffer();
     static abstract TFormat FinalizeBuffer(TFormat buf);
-    static abstract void WriteNumber<TNumber>(TFormat target, TNumber value) where TNumber : INumberBase<TNumber>;
+    static abstract void WriteNumber<TNumber>(TFormat target, TNumber value) where TNumber : struct, INumber<TNumber>;
     static abstract void WriteString(TFormat target, string value);
     static abstract void WriteBool(TFormat target, bool value);
     static abstract void WriteMapStart(TFormat target);
@@ -32,7 +32,7 @@ public interface IDynamicOps<TFormat> where TFormat : struct
     static abstract TFormat CreateEmptyMap();
     static abstract DataResult<TFormat> AddToMap(TFormat map, TFormat key, TFormat value);
     static abstract TFormat FinalizeMap(TFormat map);
-    static abstract DataResult<TNumber> GetNumber<TNumber>(TFormat input) where TNumber : INumberBase<TNumber>;
+    static abstract DataResult<TNumber> GetNumber<TNumber>(TFormat input) where TNumber : struct, INumber<TNumber>;
     static abstract DataResult<string> GetString(TFormat input);
     static abstract DataResult<bool> GetBool(TFormat input);
     static abstract DataResult<TFormat> GetValue(TFormat input, string name);

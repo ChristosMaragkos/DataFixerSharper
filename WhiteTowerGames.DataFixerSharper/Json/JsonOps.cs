@@ -45,7 +45,7 @@ public sealed class JsonOps : IDynamicOps<JsonByteBuffer>
     #endregion
     public static JsonByteBuffer Empty() => EmptyValue;
 
-    public static JsonByteBuffer CreateNumeric<TNumber>(TNumber number) where TNumber : INumberBase<TNumber>
+    public static JsonByteBuffer CreateNumeric<TNumber>(TNumber number) where TNumber : struct, INumber<TNumber>
     {
         var buf = CreateEmptyBuffer();
         WriteNumber(buf, number);
@@ -78,7 +78,7 @@ public sealed class JsonOps : IDynamicOps<JsonByteBuffer>
         return result;
     }
 
-    public static void WriteNumber<TNumber>(JsonByteBuffer target, TNumber value) where TNumber : INumberBase<TNumber>
+    public static void WriteNumber<TNumber>(JsonByteBuffer target, TNumber value) where TNumber : struct, INumber<TNumber>
     {
         Span<byte> temp = stackalloc byte[64];
         
@@ -203,7 +203,7 @@ public sealed class JsonOps : IDynamicOps<JsonByteBuffer>
         return result;
     }
 
-    public static DataResult<TNumber> GetNumber<TNumber>(JsonByteBuffer input) where TNumber : INumberBase<TNumber>
+    public static DataResult<TNumber> GetNumber<TNumber>(JsonByteBuffer input) where TNumber : struct, INumber<TNumber>
     {
         var reader = new Utf8JsonReader(input, true, default);
         if (!reader.Read())
@@ -217,7 +217,7 @@ public sealed class JsonOps : IDynamicOps<JsonByteBuffer>
         };
     }
 
-    internal static bool TryParseNumberToken<TNumber>(in Utf8JsonReader reader, out TNumber result) where TNumber : INumberBase<TNumber>
+    internal static bool TryParseNumberToken<TNumber>(in Utf8JsonReader reader, out TNumber result) where TNumber : struct, INumber<TNumber>
     {
         if (!reader.HasValueSequence)
         {
