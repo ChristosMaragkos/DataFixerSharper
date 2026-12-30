@@ -1,3 +1,4 @@
+using System.Numerics;
 using WhiteTowerGames.DataFixerSharper.Abstractions;
 using WhiteTowerGames.DataFixerSharper.Datafixers;
 using WhiteTowerGames.DataFixerSharper.Schemas;
@@ -38,11 +39,11 @@ public class VersionStepBuilder<TOps, TFormat>
         return this;
     }
 
-    public VersionStepBuilder<TOps, TFormat> FieldAdded(
+    public VersionStepBuilder<TOps, TFormat> FieldAdded<TNumber>(
         string fieldName,
         ISchemaType fieldSchema,
-        decimal defaultValue
-    )
+        TNumber defaultValue
+    ) where TNumber : struct, INumber<TNumber>
     {
         _fields[fieldName] = fieldSchema;
         _rules.Add(dyn => dyn.Set(fieldName, TOps.CreateNumeric(defaultValue)));

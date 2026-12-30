@@ -63,7 +63,7 @@ public class Migration
         var newKeyCheck = JsonOps.GetValue(migratedData.Value, "health");
         Assert.False(newKeyCheck.IsError, "The new 'health' key was not added");
 
-        var healthValue = JsonOps.GetNumber(newKeyCheck.GetOrThrow()).GetOrThrow();
+        var healthValue = JsonOps.GetNumber<decimal>(newKeyCheck.GetOrThrow()).GetOrThrow();
         Assert.Equal(5m, healthValue);
     }
 
@@ -94,7 +94,7 @@ public class Migration
                 if (healthDyn.IsError)
                     return dyn;
 
-                var health = JsonOps.GetNumber(healthDyn.GetOrThrow().Value).GetOrThrow();
+                var health = JsonOps.GetNumber<decimal>(healthDyn.GetOrThrow().Value).GetOrThrow();
                 var newHealth = JsonOps.CreateNumeric(health * 2);
                 return dyn.Set("health", newHealth);
             })
@@ -122,10 +122,10 @@ public class Migration
 
         var manaNode = JsonOps.GetValue(migrated, "mana");
         Assert.False(manaNode.IsError, "New field 'mana' was not added");
-        Assert.Equal(10m, JsonOps.GetNumber(manaNode.GetOrThrow()).GetOrThrow());
+        Assert.Equal(10m, JsonOps.GetNumber<decimal>(manaNode.GetOrThrow()).GetOrThrow());
 
         var healthNode = JsonOps.GetValue(migrated, "health");
         Assert.False(healthNode.IsError, "New field 'health' was not added");
-        Assert.Equal(100m, JsonOps.GetNumber(healthNode.GetOrThrow()).GetOrThrow());
+        Assert.Equal(100m, JsonOps.GetNumber<decimal>(healthNode.GetOrThrow()).GetOrThrow());
     }
 }

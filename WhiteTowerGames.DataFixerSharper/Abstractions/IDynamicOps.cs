@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace WhiteTowerGames.DataFixerSharper.Abstractions;
 
 /// <summary>
@@ -8,14 +10,12 @@ namespace WhiteTowerGames.DataFixerSharper.Abstractions;
 public interface IDynamicOps<TFormat> where TFormat : struct
 {
     static abstract TFormat Empty();
-    static abstract TFormat CreateNumeric(decimal number);
+    static abstract TFormat CreateNumeric<TNumber>(TNumber number) where TNumber : struct, INumber<TNumber>;
     static abstract TFormat CreateString(string value);
     static abstract TFormat CreateBool(bool value);
     static abstract TFormat CreateEmptyBuffer();
     static abstract TFormat FinalizeBuffer(TFormat buf);
-    static abstract void WriteInteger(TFormat target, long value);
-    static abstract void WriteIntegerUnsigned(TFormat target, ulong value);
-    static abstract void WriteDouble(TFormat target, double value);
+    static abstract void WriteNumber<TNumber>(TFormat target, TNumber value) where TNumber : struct, INumber<TNumber>;
     static abstract void WriteString(TFormat target, string value);
     static abstract void WriteBool(TFormat target, bool value);
     static abstract void WriteMapStart(TFormat target);
@@ -32,7 +32,7 @@ public interface IDynamicOps<TFormat> where TFormat : struct
     static abstract TFormat CreateEmptyMap();
     static abstract DataResult<TFormat> AddToMap(TFormat map, TFormat key, TFormat value);
     static abstract TFormat FinalizeMap(TFormat map);
-    static abstract DataResult<decimal> GetNumber(TFormat input);
+    static abstract DataResult<TNumber> GetNumber<TNumber>(TFormat input) where TNumber : struct, INumber<TNumber>;
     static abstract DataResult<string> GetString(TFormat input);
     static abstract DataResult<bool> GetBool(TFormat input);
     static abstract DataResult<TFormat> GetValue(TFormat input, string name);
@@ -55,7 +55,7 @@ public static class DynamicOpsExtensions
         where TFormat : struct
     {
         var buf = TOps.CreateEmptyBuffer();
-        TOps.WriteInteger(buf, value);
+        TOps.WriteNumber(buf, value);
         return TOps.FinalizeBuffer(buf);
     }
 
@@ -64,7 +64,7 @@ public static class DynamicOpsExtensions
         where TFormat : struct
     {
         var buf = TOps.CreateEmptyBuffer();
-        TOps.WriteInteger(buf, value);
+        TOps.WriteNumber(buf, value);
         return TOps.FinalizeBuffer(buf);
     }
 
@@ -73,7 +73,7 @@ public static class DynamicOpsExtensions
         where TFormat : struct
     {
         var buf = TOps.CreateEmptyBuffer();
-        TOps.WriteInteger(buf, value);
+        TOps.WriteNumber(buf, value);
         return TOps.FinalizeBuffer(buf);
     }
 
@@ -82,7 +82,7 @@ public static class DynamicOpsExtensions
         where TFormat : struct
     {
         var buf = TOps.CreateEmptyBuffer();
-        TOps.WriteInteger(buf, value);
+        TOps.WriteNumber(buf, value);
         return TOps.FinalizeBuffer(buf);
     }
 
@@ -91,7 +91,7 @@ public static class DynamicOpsExtensions
         where TFormat : struct
     {
         var buf = TOps.CreateEmptyBuffer();
-        TOps.WriteInteger(buf, value);
+        TOps.WriteNumber(buf, value);
         return TOps.FinalizeBuffer(buf);
     }
 
@@ -100,7 +100,7 @@ public static class DynamicOpsExtensions
         where TFormat : struct
     {
         var buf = TOps.CreateEmptyBuffer();
-        TOps.WriteIntegerUnsigned(buf, value);
+        TOps.WriteNumber(buf, value);
         return TOps.FinalizeBuffer(buf);
     }
 
@@ -109,7 +109,7 @@ public static class DynamicOpsExtensions
         where TFormat : struct
     {
         var buf = TOps.CreateEmptyBuffer();
-        TOps.WriteInteger(buf, value);
+        TOps.WriteNumber(buf, value);
         return TOps.FinalizeBuffer(buf);
     }
 
@@ -118,7 +118,7 @@ public static class DynamicOpsExtensions
         where TFormat : struct
     {
         var buf = TOps.CreateEmptyBuffer();
-        TOps.WriteIntegerUnsigned(buf, value);
+        TOps.WriteNumber(buf, value);
         return TOps.FinalizeBuffer(buf);
     }
 
@@ -127,7 +127,7 @@ public static class DynamicOpsExtensions
         where TFormat : struct
     {
         var buf = TOps.CreateEmptyBuffer();
-        TOps.WriteDouble(buf, value);
+        TOps.WriteNumber(buf, value);
         return TOps.FinalizeBuffer(buf);
     }
 
@@ -136,7 +136,7 @@ public static class DynamicOpsExtensions
         where TFormat : struct
     {
         var buf = TOps.CreateEmptyBuffer();
-        TOps.WriteDouble(buf, value);
+        TOps.WriteNumber(buf, value);
         return TOps.FinalizeBuffer(buf);
     }
 
@@ -144,99 +144,99 @@ public static class DynamicOpsExtensions
         where TOps : IDynamicOps<TFormat>
         where TFormat : struct
     {
-        var num = TOps.GetNumber(input);
+        var num = TOps.GetNumber<sbyte>(input);
         return num.IsError
             ? DataResult<sbyte>.Fail(num.ErrorMessage)
-            : DataResult<sbyte>.Success((sbyte)num.GetOrThrow());
+            : DataResult<sbyte>.Success(num.GetOrThrow());
     }
 
     public static DataResult<byte> GetUInt8<TOps, TFormat>(TFormat input)
         where TOps : IDynamicOps<TFormat>
         where TFormat : struct
     {
-        var num = TOps.GetNumber(input);
+        var num = TOps.GetNumber<byte>(input);
         return num.IsError
             ? DataResult<byte>.Fail(num.ErrorMessage)
-            : DataResult<byte>.Success((byte)num.GetOrThrow());
+            : DataResult<byte>.Success(num.GetOrThrow());
     }
 
     public static DataResult<short> GetInt16<TOps, TFormat>(TFormat input)
         where TOps : IDynamicOps<TFormat>
         where TFormat : struct
     {
-        var num = TOps.GetNumber(input);
+        var num = TOps.GetNumber<short>(input);
         return num.IsError
             ? DataResult<short>.Fail(num.ErrorMessage)
-            : DataResult<short>.Success((short)num.GetOrThrow());
+            : DataResult<short>.Success(num.GetOrThrow());
     }
 
     public static DataResult<ushort> GetUInt16<TOps, TFormat>(TFormat input)
         where TOps : IDynamicOps<TFormat>
         where TFormat : struct
     {
-        var num = TOps.GetNumber(input);
+        var num = TOps.GetNumber<ushort>(input);
         return num.IsError
             ? DataResult<ushort>.Fail(num.ErrorMessage)
-            : DataResult<ushort>.Success((ushort)num.GetOrThrow());
+            : DataResult<ushort>.Success(num.GetOrThrow());
     }
 
     public static DataResult<int> GetInt32<TOps, TFormat>(TFormat input)
         where TOps : IDynamicOps<TFormat>
         where TFormat : struct
     {
-        var num = TOps.GetNumber(input);
+        var num = TOps.GetNumber<int>(input);
         return num.IsError
             ? DataResult<int>.Fail(num.ErrorMessage)
-            : DataResult<int>.Success((int)num.GetOrThrow());
+            : DataResult<int>.Success(num.GetOrThrow());
     }
 
     public static DataResult<uint> GetUInt32<TOps, TFormat>(TFormat input)
         where TOps : IDynamicOps<TFormat>
         where TFormat : struct
     {
-        var num = TOps.GetNumber(input);
+        var num = TOps.GetNumber<uint>(input);
         return num.IsError
             ? DataResult<uint>.Fail(num.ErrorMessage)
-            : DataResult<uint>.Success((uint)num.GetOrThrow());
+            : DataResult<uint>.Success(num.GetOrThrow());
     }
 
     public static DataResult<long> GetInt64<TOps, TFormat>(TFormat input)
         where TOps : IDynamicOps<TFormat>
         where TFormat : struct
     {
-        var num = TOps.GetNumber(input);
+        var num = TOps.GetNumber<long>(input);
         return num.IsError
             ? DataResult<long>.Fail(num.ErrorMessage)
-            : DataResult<long>.Success((long)num.GetOrThrow());
+            : DataResult<long>.Success(num.GetOrThrow());
     }
 
     public static DataResult<ulong> GetUInt64<TOps, TFormat>(TFormat input)
         where TOps : IDynamicOps<TFormat>
         where TFormat : struct
     {
-        var num = TOps.GetNumber(input);
+        var num = TOps.GetNumber<ulong>(input);
         return num.IsError
             ? DataResult<ulong>.Fail(num.ErrorMessage)
-            : DataResult<ulong>.Success((ulong)num.GetOrThrow());
+            : DataResult<ulong>.Success(num.GetOrThrow());
     }
 
     public static DataResult<float> GetFloat<TOps, TFormat>(TFormat input)
         where TOps : IDynamicOps<TFormat>
         where TFormat : struct
     {
-        var num = TOps.GetNumber(input);
+        var num = TOps.GetNumber<float>(input);
         return num.IsError
             ? DataResult<float>.Fail(num.ErrorMessage)
-            : DataResult<float>.Success((float)num.GetOrThrow());
+            : DataResult<float>.Success(num.GetOrThrow());
     }
 
     public static DataResult<double> GetDouble<TOps, TFormat>(TFormat input)
         where TOps : IDynamicOps<TFormat>
         where TFormat : struct
     {
-        var num = TOps.GetNumber(input);
+        var num = TOps.GetNumber<double>(input);
         return num.IsError
             ? DataResult<double>.Fail(num.ErrorMessage)
-            : DataResult<double>.Success((double)num.GetOrThrow());
+            : DataResult<double>.Success(num.GetOrThrow());
     }
 }
