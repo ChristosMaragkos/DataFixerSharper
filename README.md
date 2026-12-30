@@ -180,8 +180,7 @@ This is how the existing JSON backend performs against `System.Text.Json` (witho
 | STJ_Serialize_IntArray     |   262.0 ns |      80 B |
 | STJ_Deserialize            |   893.0 ns |     904 B |
 | STJ_Deserialize_IntArray   |   570.0 ns |     288 B |
-| Codec_Serialize            |   940.3 ns  |     168 B |
-| Codec_Serialize_IntArray   |   672.2 ns  |      56 B |
-| Codec_Deserialize          | 2,039.3 ns  |     328 B |
-| Codec_Deserialize_IntArray | 1,571.2 ns  |     216 B |
-
+| Codec_Serialize            |   473.7 ns |      168 B |
+| Codec_Serialize_IntArray   |   258.0 ns |       56 B |
+| Codec_Deserialize          | 1,082.9 ns |      328 B |
+| Codec_Deserialize_IntArray |   968.5 ns |      216 B |
